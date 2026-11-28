@@ -7,12 +7,14 @@
   --paper: #fbfcfb;        /* page background */
   --shelf: #eef2f0;        /* subtle panels, input fill */
   --rule: #d5ddd9;         /* borders and dividers */
+  --track: #e2e8e5;        /* empty part of a progress bar */
   --ink: #1c2622;          /* main text */
   --pencil: #5b6a64;       /* secondary text */
-  --eucalypt: #3d6b5f;     /* accent: buttons, focus */
+  --eucalypt: #3d6b5f;     /* accent: buttons, focus, on-track bars */
   --eucalypt-hover: #33594f;
   --on-eucalypt: #ffffff;
-  --error: #a8322a;
+  --amber: #a5650b;        /* within 10% of target */
+  --over: #b3261e;         /* over target, errors */
   --success: #2f6b46;
 }
 
@@ -22,12 +24,14 @@
     --paper: #181b1a;
     --shelf: #222725;
     --rule: #343b38;
+    --track: #2e3532;
     --ink: #e4e9e6;
     --pencil: #9eaaa5;
     --eucalypt: #8cc0b1;
     --eucalypt-hover: #a3cfc2;
     --on-eucalypt: #10201b;
-    --error: #f08b82;
+    --amber: #e5ad55;
+    --over: #f08b82;
     --success: #8fcfa6;
   }
 }
@@ -69,89 +73,39 @@ h2 {
 
 p { margin: 0; }
 
-/* Status line under the title: only shows text when something needs attention */
 .status {
   font-size: 12.5px;
   color: var(--pencil);
   margin-top: 2px;
   min-height: 1em;
 }
-.status.error { color: var(--error); }
+.status.error { color: var(--over); }
 
-/* --- Add-a-section area --- */
-.add {
-  margin-top: 18px;
-  padding: 14px;
-  background: var(--shelf);
-  border-radius: 10px;
-}
-.add .hint {
+.hint,
+.small-note {
   font-size: 12.5px;
   color: var(--pencil);
-  margin: 2px 0 12px;
 }
 
-label {
-  display: block;
-  font-size: 12.5px;
+/* --- Totals --- */
+.totals { margin-top: 14px; }
+
+.total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+.total-num {
   font-weight: 600;
-  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
 }
-
-input[type="text"] {
-  width: 100%;
-  font: inherit;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  padding: 7px 9px;
-}
-input[type="text"]::placeholder { color: var(--pencil); opacity: 0.7; }
-
-button {
-  font: inherit;
-  font-size: 13.5px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-button:disabled { cursor: default; opacity: 0.55; }
-
-button.primary {
-  width: 100%;
-  margin-top: 10px;
-  padding: 8px 12px;
-  font-weight: 600;
-  color: var(--on-eucalypt);
-  background: var(--eucalypt);
-  border: 1px solid var(--eucalypt);
-}
-button.primary:not(:disabled):hover { background: var(--eucalypt-hover); }
-
-button.quiet {
-  padding: 3px 10px;
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--rule);
-}
-button.quiet:not(:disabled):hover { background: var(--shelf); }
-
-input:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--eucalypt);
-  outline-offset: 2px;
-}
-
-.message {
-  font-size: 12.5px;
-  margin-top: 8px;
-  min-height: 1em;
-}
-.message.error { color: var(--error); }
-.message.success { color: var(--success); }
+.small-note { margin-top: 2px; }
+.small-note:empty { display: none; }
 
 /* --- Section list --- */
-.sections { margin-top: 22px; }
+.sections { margin-top: 18px; }
 
 .sections-head {
   display: flex;
@@ -168,12 +122,39 @@ button:focus-visible {
 }
 
 .section-item {
+  --bar: var(--eucalypt);
+  --state: var(--pencil);
+  margin-left: calc(var(--depth, 0) * 14px);
+  padding: 10px 0 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.section-item.nested {
+  padding-left: 10px;
+  border-left: 2px solid var(--rule);
+}
+.section-item[data-status="near"] { --bar: var(--amber); --state: var(--amber); }
+.section-item[data-status="over"] { --bar: var(--over);  --state: var(--over); }
+
+/* The whole name/count/bar area is one button that jumps to the section */
+.section-jump {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.section-jump:hover .section-name { text-decoration: underline; text-underline-offset: 2px; }
+
+.section-top {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--rule);
 }
 
 .section-name {
@@ -184,19 +165,38 @@ button:focus-visible {
 /* The word count is the thing your eye should land on */
 .section-count {
   flex-shrink: 0;
-  text-align: right;
   font-size: 20px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
-.section-count small {
+
+.progress {
   display: block;
-  font-size: 11.5px;
-  font-weight: 400;
-  color: var(--pencil);
-  letter-spacing: 0;
+  height: 6px;
+  margin-top: 6px;
+  background: var(--track);
+  border-radius: 3px;
+  overflow: hidden;
 }
+.progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--bar);
+  border-radius: 3px;
+}
+
+.section-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--state);
+  font-variant-numeric: tabular-nums;
+}
+.section-item[data-status="over"] .section-meta .meta-text { font-weight: 600; }
 
 .empty {
   padding: 14px 0;
@@ -204,7 +204,135 @@ button:focus-visible {
   font-size: 13px;
 }
 
-/* --- Footer: shows how live updates are working (useful while testing) --- */
+/* --- Buttons and inputs --- */
+button {
+  font: inherit;
+  font-size: 13.5px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:disabled { cursor: default; opacity: 0.55; }
+
+button.primary {
+  padding: 8px 12px;
+  font-weight: 600;
+  color: var(--on-eucalypt);
+  background: var(--eucalypt);
+  border: 1px solid var(--eucalypt);
+}
+button.primary:not(:disabled):hover { background: var(--eucalypt-hover); border-color: var(--eucalypt-hover); }
+.add button.primary { width: 100%; margin-top: 10px; }
+
+button.quiet {
+  padding: 3px 10px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule);
+}
+button.quiet:not(:disabled):hover { background: var(--shelf); }
+
+button.link-btn {
+  padding: 0;
+  font-size: 12.5px;
+  color: var(--pencil);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+button.link-btn:hover { color: var(--ink); }
+button.danger { color: var(--over); }
+button.danger:hover { color: var(--over); }
+
+label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+input[type="text"],
+input[type="number"] {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+input::placeholder { color: var(--pencil); opacity: 0.7; }
+
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--eucalypt);
+  outline-offset: 2px;
+}
+
+.field-row {
+  display: flex;
+  gap: 8px;
+}
+.field-grow { flex: 1; min-width: 0; }
+.field-target { width: 84px; flex-shrink: 0; }
+
+/* --- Add-a-section area --- */
+.add {
+  margin-top: 22px;
+  padding: 14px;
+  background: var(--shelf);
+  border-radius: 10px;
+}
+.add .hint { margin: 2px 0 12px; }
+
+.message {
+  font-size: 12.5px;
+  margin-top: 8px;
+  min-height: 1em;
+}
+.message:empty { display: none; }
+.message.error { color: var(--over); }
+.message.success { color: var(--success); }
+
+/* --- Inline editor for one section --- */
+.editor {
+  margin-top: 10px;
+  padding: 12px;
+  background: var(--shelf);
+  border-radius: 8px;
+}
+.editor-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.editor-actions button { padding: 5px 12px; }
+.editor .remove-row { margin-top: 12px; }
+
+/* --- Counting options --- */
+.options {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.options .hint { margin: 2px 0 10px; }
+
+label.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 400;
+  margin: 0 0 8px;
+  cursor: pointer;
+}
+label.check input {
+  margin: 3px 0 0;
+  accent-color: var(--eucalypt);
+  flex-shrink: 0;
+}
+
+/* --- Footer: shows how live updates are working --- */
 .pane-footer {
   margin-top: 18px;
   font-size: 11.5px;

@@ -6,7 +6,8 @@
   <title>Section Word Counter</title>
   <!-- Office.js: Microsoft's library that lets this panel talk to Word. Required for every Word add-in. -->
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-  <link rel="stylesheet" href="taskpane.css">
+  <!-- "?v=3" makes browsers fetch this version rather than an older saved copy -->
+  <link rel="stylesheet" href="taskpane.css?v=3">
 </head>
 <body>
   <main>
@@ -15,13 +16,16 @@
       <p id="status" class="status" role="status">Connecting to Word…</p>
     </header>
 
-    <section class="add" aria-labelledby="add-heading">
-      <h2 id="add-heading">Mark a section</h2>
-      <p class="hint">Select text in your essay, name it, then add it.</p>
-      <label for="nameInput">Section name</label>
-      <input id="nameInput" type="text" placeholder="Introduction" maxlength="60" autocomplete="off" spellcheck="false">
-      <button id="addBtn" class="primary" type="button" disabled>Add section</button>
-      <p id="message" class="message" aria-live="polite"></p>
+    <section class="totals" aria-label="Totals">
+      <div class="total-row">
+        <span>Whole document</span>
+        <span id="docTotal" class="total-num">–</span>
+      </div>
+      <div class="total-row">
+        <span>All marked sections</span>
+        <span id="sectionTotal" class="total-num">–</span>
+      </div>
+      <p id="totalsNote" class="small-note"></p>
     </section>
 
     <section class="sections" aria-labelledby="sections-heading">
@@ -32,11 +36,41 @@
       <ul id="sectionList" class="section-list"></ul>
     </section>
 
+    <section class="add" aria-labelledby="add-heading">
+      <h2 id="add-heading">Mark a section</h2>
+      <p class="hint">Select text in your essay, name it, then add it. Sections can sit inside other sections.</p>
+      <div class="field-row">
+        <div class="field field-grow">
+          <label for="nameInput">Section name</label>
+          <input id="nameInput" type="text" placeholder="Introduction" maxlength="60" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field field-target">
+          <label for="targetInput">Target</label>
+          <input id="targetInput" type="number" inputmode="numeric" min="1" step="1" placeholder="500">
+        </div>
+      </div>
+      <button id="addBtn" class="primary" type="button" disabled>Add section</button>
+      <p id="message" class="message" aria-live="polite"></p>
+    </section>
+
+    <section class="options" aria-labelledby="options-heading">
+      <h2 id="options-heading">Counting options</h2>
+      <p class="hint">Saved with this document. They apply to section counts and the marked-sections total.</p>
+      <label class="check">
+        <input type="checkbox" id="optHeadings" disabled>
+        <span>Exclude headings from section counts</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="optCitations" disabled>
+        <span>Exclude in-text citations, such as (Rogers, 1957)</span>
+      </label>
+    </section>
+
     <footer class="pane-footer">
       <p id="liveMode"></p>
       <p id="lastUpdated"></p>
     </footer>
   </main>
-  <script src="taskpane.js"></script>
+  <script src="taskpane.js?v=3"></script>
 </body>
 </html>
