@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Section Word Counter</title>
+  <!-- Office.js: Microsoft's library that lets this panel talk to Word. Required for every Word add-in. -->
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css">
+</head>
+<body>
+  <main>
+    <header class="pane-header">
+      <h1>Section word counts</h1>
+      <p id="status" class="status" role="status">Connecting to Word…</p>
+    </header>
+
+    <section class="add" aria-labelledby="add-heading">
+      <h2 id="add-heading">Mark a section</h2>
+      <p class="hint">Select text in your essay, name it, then add it.</p>
+      <label for="nameInput">Section name</label>
+      <input id="nameInput" type="text" placeholder="Introduction" maxlength="60" autocomplete="off" spellcheck="false">
+      <button id="addBtn" class="primary" type="button" disabled>Add section</button>
+      <p id="message" class="message" aria-live="polite"></p>
+    </section>
+
+    <section class="sections" aria-labelledby="sections-heading">
+      <div class="sections-head">
+        <h2 id="sections-heading">Sections</h2>
+        <button id="refreshBtn" class="quiet" type="button" disabled>Refresh</button>
+      </div>
+      <ul id="sectionList" class="section-list"></ul>
+    </section>
+
+    <footer class="pane-footer">
+      <p id="liveMode"></p>
+      <p id="lastUpdated"></p>
+    </footer>
+  </main>
+  <script src="taskpane.js"></script>
+</body>
+</html>

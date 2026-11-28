@@ -1,0 +1,213 @@
+/* Section Word Counter: panel styles.
+   Colours are defined once here; the dark-mode block swaps them automatically
+   when your Mac (or Chrome) is set to dark appearance. */
+
+:root {
+  color-scheme: light;
+  --paper: #fbfcfb;        /* page background */
+  --shelf: #eef2f0;        /* subtle panels, input fill */
+  --rule: #d5ddd9;         /* borders and dividers */
+  --ink: #1c2622;          /* main text */
+  --pencil: #5b6a64;       /* secondary text */
+  --eucalypt: #3d6b5f;     /* accent: buttons, focus */
+  --eucalypt-hover: #33594f;
+  --on-eucalypt: #ffffff;
+  --error: #a8322a;
+  --success: #2f6b46;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #181b1a;
+    --shelf: #222725;
+    --rule: #343b38;
+    --ink: #e4e9e6;
+    --pencil: #9eaaa5;
+    --eucalypt: #8cc0b1;
+    --eucalypt-hover: #a3cfc2;
+    --on-eucalypt: #10201b;
+    --error: #f08b82;
+    --success: #8fcfa6;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  padding: 16px 16px 24px;
+  max-width: 520px;
+}
+
+h1 {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+h2 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pencil);
+  margin: 0;
+}
+
+p { margin: 0; }
+
+/* Status line under the title: only shows text when something needs attention */
+.status {
+  font-size: 12.5px;
+  color: var(--pencil);
+  margin-top: 2px;
+  min-height: 1em;
+}
+.status.error { color: var(--error); }
+
+/* --- Add-a-section area --- */
+.add {
+  margin-top: 18px;
+  padding: 14px;
+  background: var(--shelf);
+  border-radius: 10px;
+}
+.add .hint {
+  font-size: 12.5px;
+  color: var(--pencil);
+  margin: 2px 0 12px;
+}
+
+label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+input[type="text"] {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+input[type="text"]::placeholder { color: var(--pencil); opacity: 0.7; }
+
+button {
+  font: inherit;
+  font-size: 13.5px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:disabled { cursor: default; opacity: 0.55; }
+
+button.primary {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 12px;
+  font-weight: 600;
+  color: var(--on-eucalypt);
+  background: var(--eucalypt);
+  border: 1px solid var(--eucalypt);
+}
+button.primary:not(:disabled):hover { background: var(--eucalypt-hover); }
+
+button.quiet {
+  padding: 3px 10px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule);
+}
+button.quiet:not(:disabled):hover { background: var(--shelf); }
+
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--eucalypt);
+  outline-offset: 2px;
+}
+
+.message {
+  font-size: 12.5px;
+  margin-top: 8px;
+  min-height: 1em;
+}
+.message.error { color: var(--error); }
+.message.success { color: var(--success); }
+
+/* --- Section list --- */
+.sections { margin-top: 22px; }
+
+.sections-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.section-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.section-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.section-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The word count is the thing your eye should land on */
+.section-count {
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.section-count small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--pencil);
+  letter-spacing: 0;
+}
+
+.empty {
+  padding: 14px 0;
+  color: var(--pencil);
+  font-size: 13px;
+}
+
+/* --- Footer: shows how live updates are working (useful while testing) --- */
+.pane-footer {
+  margin-top: 18px;
+  font-size: 11.5px;
+  color: var(--pencil);
+}
+.pane-footer p + p { margin-top: 2px; }
