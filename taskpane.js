@@ -127,6 +127,17 @@ async function addSection() {
         throw new UserError("Select some text in your essay first, then click Add section.");
       }
 
+      // If the selection runs to the last paragraph of the document, add an empty
+      // paragraph after it first. Otherwise there'd be nowhere to click outside the
+      // new section, and anything typed at the end would land inside it.
+      const selectionLast = range.paragraphs.getLast();
+      const documentLast = context.document.body.paragraphs.getLast();
+      const relation = selectionLast.getRange("Whole").compareLocationWith(documentLast.getRange("Whole"));
+      await context.sync();
+      if (relation.value === "Equal") {
+        documentLast.insertParagraph("", "After");
+      }
+
       const marker = range.insertContentControl();
       marker.title = name;               // the name shown on the marker's tab in Word
       marker.tag = makeTag(target);      // identifies our markers and stores the target
@@ -175,6 +186,23 @@ async function removeSection(id, messageEl) {
     await refresh();
   } catch (err) {
     messageEl.textContent = friendlyError(err);
+  }
+}
+
+async function addLineAfter(id, messageEl) {
+  try {
+    // "After" places the new paragraph outside the section, then the cursor goes there.
+    await withSection(id, (marker) => {
+      const paragraph = marker.insertParagraph("", "After");
+      paragraph.select("Start");
+    });
+    closeEditor();
+    showMessage("Added a blank line after the section. Your cursor is on it, ready to type.", "success");
+    await refresh();
+  } catch (err) {
+    messageEl.textContent = err instanceof UserError
+      ? err.message
+      : "Word couldn’t add a line after this section (" + ((err && (err.code || err.message)) || "unknown error") + ").";
   }
 }
 
@@ -562,6 +590,12 @@ function buildEditor(s) {
   });
   removeRow.append(removeBtn);
 
+  const afterRow = make("div", "remove-row");
+  const afterBtn = make("button", "link-btn", "Add a blank line after this section");
+  afterBtn.type = "button";
+  afterBtn.addEventListener("click", () => addLineAfter(s.id, message));
+  afterRow.append(afterBtn);
+
   [nameInput, targetInput].forEach((input) =>
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") saveSection(s.id, nameInput, targetInput, message);
@@ -569,7 +603,7 @@ function buildEditor(s) {
     })
   );
 
-  box.append(row, actions, removeRow, message);
+  box.append(row, actions, afterRow, removeRow, message);
   setTimeout(() => nameInput.focus(), 0);
   return box;
 }
